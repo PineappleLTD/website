@@ -2,32 +2,39 @@
 
 import { useState, type FormEvent } from "react";
 
-// Google Form that collects signups. Both values come from the form's
+// Posts one email to a Google Form. Both ids come from the form's
 // "Get pre-filled link" URL:
-//   https://docs.google.com/forms/d/e/<FORM_ID>/viewform?usp=pp_url&<EMAIL_FIELD>=...
-const FORM_ID = "1FAIpQLSf8CimbDS-GC71sYFRWSgYoCW9ubTRLT27m5h7-kfTbZB5-SQ";
-const EMAIL_FIELD = "entry.611188102";
+//   https://docs.google.com/forms/d/e/<formId>/viewform?usp=pp_url&<field>=...
+type Props = {
+  formId: string;
+  field: string;
+  submitLabel: string;
+  sendingLabel: string;
+  doneText: string;
+};
 
 type Status = "idle" | "sending" | "done" | "error";
 
-export default function Waitlist() {
+export default function EmailForm({
+  formId,
+  field,
+  submitLabel,
+  sendingLabel,
+  doneText,
+}: Props) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!FORM_ID || !EMAIL_FIELD) {
-      setStatus("error");
-      return;
-    }
     setStatus("sending");
     try {
       // Google Forms doesn't send CORS headers, so the response is opaque.
       // A network failure still throws, which is the case worth reporting.
-      await fetch(`https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`, {
+      await fetch(`https://docs.google.com/forms/d/e/${formId}/formResponse`, {
         method: "POST",
         mode: "no-cors",
-        body: new URLSearchParams({ [EMAIL_FIELD]: email.trim() }),
+        body: new URLSearchParams({ [field]: email.trim() }),
       });
       setStatus("done");
     } catch {
@@ -36,9 +43,7 @@ export default function Waitlist() {
   };
 
   if (status === "done") {
-    return (
-      <p className="text-sm text-white/70">You&apos;re on the waitlist!</p>
-    );
+    return <p className="text-sm text-white/70">{doneText}</p>;
   }
 
   return (
@@ -59,7 +64,7 @@ export default function Waitlist() {
           disabled={status === "sending"}
           className="shrink-0 px-1 text-sm text-white/70 transition-colors hover:text-white disabled:text-white/30"
         >
-          {status === "sending" ? "Joining…" : "Join the waitlist"}
+          {status === "sending" ? sendingLabel : submitLabel}
         </button>
       </div>
       {status === "error" && (

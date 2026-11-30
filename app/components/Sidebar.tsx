@@ -1,14 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Apply from "./Apply";
-import Waitlist from "./Waitlist";
+import EmailForm from "./EmailForm";
 
 type Tab = "projects" | "contact" | "apply";
 
 const TABS: Tab[] = ["projects", "contact", "apply"];
 
 const CONTACT_EMAIL = "pineapple@umich.edu";
+
+// Google Forms that collect emails (see EmailForm).
+const WAITLIST_FORM = {
+  formId: "1FAIpQLSf8CimbDS-GC71sYFRWSgYoCW9ubTRLT27m5h7-kfTbZB5-SQ",
+  field: "entry.611188102",
+};
+const APPLY_FORM = {
+  formId: "1FAIpQLSeHHe2SqiRyH-4Per8_V38iOsKaOq0zB4DDeBd5wIjpbQudDg",
+  field: "entry.511791242",
+};
 
 type Project = {
   name: string;
@@ -174,7 +183,12 @@ export default function Sidebar({ visible }: { visible: boolean }) {
 
             {project.details.waitlist && (
               <div className="mt-12">
-                <Waitlist />
+                <EmailForm
+                  {...WAITLIST_FORM}
+                  submitLabel="Join the waitlist"
+                  sendingLabel="Joining…"
+                  doneText="You're on the waitlist!"
+                />
               </div>
             )}
 
@@ -216,10 +230,15 @@ export default function Sidebar({ visible }: { visible: boolean }) {
         {tab === "apply" && (
           <div className="flex flex-col gap-8">
             <p className="text-sm leading-relaxed text-white/50">
-              Pineapple is not recruiting right now. Keep watching this website
-              for when winter 2027 applications come out.
+              Winter 2027 applications aren&apos;t open yet. Leave your email
+              and we&apos;ll let you know when they are.
             </p>
-            <Apply />
+            <EmailForm
+              {...APPLY_FORM}
+              submitLabel="Notify me"
+              sendingLabel="Sending…"
+              doneText="Thanks! We'll email you when applications open."
+            />
           </div>
         )}
       </aside>
