@@ -230,8 +230,8 @@ export default function Sidebar({ visible }: { visible: boolean }) {
         {tab === "apply" && (
           <div className="flex flex-col gap-8">
             <p className="text-sm leading-relaxed text-white/50">
-              Winter 2027 applications aren&apos;t open yet. Leave your email
-              and we&apos;ll let you know when they are.
+              Applications aren&apos;t open yet. Leave your email to stay
+              updated.
             </p>
             <EmailForm
               {...APPLY_FORM}
