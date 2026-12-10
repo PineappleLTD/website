@@ -6,6 +6,10 @@ import EmailForm from "../components/EmailForm";
 import ParticleBackground from "../components/ParticleBackground";
 import { WAITLIST_FORM } from "../components/forms";
 
+// Show the "Kalshi ×" logo. Off until the partnership is official; when off,
+// the basket is centered on every screen size instead of shifted right.
+const SHOW_KALSHI = false;
+
 // Matches Tailwind's `md` breakpoint, where the Kalshi logo moves from above
 // the basket to its left.
 const WIDE = "(min-width: 768px)";
@@ -40,7 +44,7 @@ export default function BasketScene() {
         <ParticleBackground
           src="/basket_particles.png"
           centerY={0.4}
-          centerX={wide ? WIDE_CENTER_X : 0.5}
+          centerX={SHOW_KALSHI && wide ? WIDE_CENTER_X : 0.5}
           groundLine={0.82}
           density={0.5}
           threshold={0.15}
@@ -58,24 +62,31 @@ export default function BasketScene() {
       {/* "Kalshi ×" sits left of the basket on wide screens (its right edge
           is just left of the basket's visible left edge, about 14% of the
           screen height left of its center) and above it on narrow ones. */}
-      <div
-        className={`fixed inset-x-0 top-[13dvh] z-10 flex items-center justify-center gap-4 md:inset-x-auto md:top-[42dvh] md:right-[calc(40vw+14dvh+2.5rem)] md:-translate-y-1/2 md:gap-6 ${fade}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
-        <img
-          src="/Kalshi-Logo_Darkmode-Green.png"
-          alt="Kalshi"
-          width={1200}
-          height={352}
-          className="h-auto w-28 md:w-[clamp(8rem,13vw,14rem)]"
-        />
-        <span aria-hidden className="text-2xl font-extralight text-white/60 md:text-4xl">
-          ×
-        </span>
-      </div>
+      {SHOW_KALSHI && (
+        <div
+          className={`fixed inset-x-0 top-[13dvh] z-10 flex items-center justify-center gap-4 md:inset-x-auto md:top-[42dvh] md:right-[calc(40vw+14dvh+2.5rem)] md:-translate-y-1/2 md:gap-6 ${fade}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
+          <img
+            src="/Kalshi-Logo_Darkmode-Green.png"
+            alt="Kalshi"
+            width={1200}
+            height={352}
+            className="h-auto w-28 md:w-[clamp(8rem,13vw,14rem)]"
+          />
+          <span
+            aria-hidden
+            className="text-2xl font-extralight text-white/60 md:text-4xl"
+          >
+            ×
+          </span>
+        </div>
+      )}
 
       <main className="relative z-10 flex h-dvh flex-col items-center justify-end px-6 pb-[14vh]">
-        <div className={`flex w-full flex-col items-center gap-6 text-center ${fade}`}>
+        <div
+          className={`flex w-full flex-col items-center gap-6 text-center ${fade}`}
+        >
           <h1 className="text-5xl font-light tracking-tight text-white/90">
             basket
           </h1>
