@@ -2,22 +2,13 @@
 
 import { useEffect, useState } from "react";
 import EmailForm from "./EmailForm";
+import { APPLY_FORM, WAITLIST_FORM } from "./forms";
 
 type Tab = "projects" | "contact" | "apply";
 
 const TABS: Tab[] = ["projects", "contact", "apply"];
 
 const CONTACT_EMAIL = "pineapple@umich.edu";
-
-// Google Forms that collect emails (see EmailForm).
-const WAITLIST_FORM = {
-  formId: "1FAIpQLSf8CimbDS-GC71sYFRWSgYoCW9ubTRLT27m5h7-kfTbZB5-SQ",
-  field: "entry.611188102",
-};
-const APPLY_FORM = {
-  formId: "1FAIpQLSeHHe2SqiRyH-4Per8_V38iOsKaOq0zB4DDeBd5wIjpbQudDg",
-  field: "entry.511791242",
-};
 
 type Project = {
   name: string;
@@ -87,9 +78,11 @@ export default function Sidebar({ visible }: { visible: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, project]);
 
+  // Clicking the open tab closes the sidebar, except from a project's
+  // details, where it goes back to the list.
   const toggle = (t: Tab) => {
     setProject(null);
-    setTab((cur) => (cur === t ? null : t));
+    if (!(tab === t && project)) setTab((cur) => (cur === t ? null : t));
   };
 
   const tabClass = (t: Tab) =>
@@ -130,7 +123,7 @@ export default function Sidebar({ visible }: { visible: boolean }) {
         id="sidebar"
         aria-label={project?.name ?? tab ?? undefined}
         inert={!open}
-        className={`fixed inset-y-0 left-0 z-20 flex w-full flex-col overflow-y-auto border-r border-white/10 bg-black/70 px-8 pt-24 pb-10 backdrop-blur-md transition-[translate,max-width,background-color] duration-300 ease-out ${
+        className={`fixed inset-y-0 left-0 z-20 flex w-full flex-col overflow-y-auto border-r border-white/10 bg-black/70 px-6 pt-24 pb-10 backdrop-blur-md transition-[translate,max-width,background-color] duration-300 ease-out ${
           open ? "translate-x-0" : "-translate-x-full"
         } ${project ? "max-w-full bg-black/85" : "max-w-sm"}`}
       >
@@ -144,12 +137,7 @@ export default function Sidebar({ visible }: { visible: boolean }) {
                     onClick={() => setProject(p)}
                     className="group w-full text-left"
                   >
-                    <span className="block text-lg font-light text-white/90 transition-colors group-hover:text-white">
-                      {p.name}
-                    </span>
-                    <span className="mt-1 block text-sm text-white/50 transition-colors group-hover:text-white/70">
-                      {p.tagline}
-                    </span>
+                    <ProjectLabel project={p} />
                   </button>
                 ) : (
                   <>
@@ -168,15 +156,7 @@ export default function Sidebar({ visible }: { visible: boolean }) {
 
         {tab === "projects" && project?.details && (
           <div className="flex w-full max-w-3xl flex-col">
-            <button
-              type="button"
-              onClick={() => setProject(null)}
-              className="self-start text-sm text-white/50 transition-colors hover:text-white/90"
-            >
-              ← projects
-            </button>
-
-            <h3 className="mt-8 text-4xl font-light tracking-tight text-white/90 md:text-5xl">
+            <h3 className="text-4xl font-light tracking-tight text-white/90 md:text-5xl">
               {project.name}
             </h3>
             <p className="mt-3 text-base text-white/50">{project.tagline}</p>
@@ -242,6 +222,19 @@ export default function Sidebar({ visible }: { visible: boolean }) {
           </div>
         )}
       </aside>
+    </>
+  );
+}
+
+function ProjectLabel({ project }: { project: Project }) {
+  return (
+    <>
+      <span className="block text-lg font-light text-white/90 transition-colors group-hover:text-white">
+        {project.name}
+      </span>
+      <span className="mt-1 block text-sm text-white/50 transition-colors group-hover:text-white/70">
+        {project.tagline}
+      </span>
     </>
   );
 }

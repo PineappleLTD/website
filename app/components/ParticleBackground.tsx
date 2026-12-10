@@ -21,6 +21,11 @@ type Props = {
   scale?: number;
   /** Vertical position of the image's center, as a fraction from the top of the screen. */
   centerY?: number;
+  /**
+   * Horizontal position of the image's center, as a fraction from the left of
+   * the screen. The ground stays full width. Can change without a rebuild.
+   */
+  centerX?: number;
   /** Particle brightness multiplier, 0..1. */
   brightness?: number;
   /** Fraction of candidate particles kept, 0..1. Lower = sparser, dimmer overall. */
@@ -274,6 +279,7 @@ export default function ParticleBackground({
   invert = false,
   scale = 0.5,
   centerY = 0.58,
+  centerX = 0.5,
   brightness = 0.55,
   density = 0.6,
   threshold = 0.25,
@@ -288,6 +294,14 @@ export default function ParticleBackground({
   useEffect(() => {
     onReadyRef.current = onReady;
   }, [onReady]);
+
+  // Read on every resize, so changing it just re-runs the layout.
+  const centerXRef = useRef(centerX);
+  const resizeRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    centerXRef.current = centerX;
+    resizeRef.current?.();
+  }, [centerX]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -318,6 +332,7 @@ export default function ParticleBackground({
     });
 
     let geometry: THREE.BufferGeometry | null = null;
+    let imagePoints: THREE.Points | null = null;
 
     // Ground is generated to fit the visible area, so it's rebuilt (debounced)
     // when the screen size changes.
@@ -351,8 +366,10 @@ export default function ParticleBackground({
       renderer.domElement.style.height = "100%";
       camera.aspect = w / h;
       // Fraction of screen height the image should occupy; shrink on narrow
-      // screens so its width stays within 95% of the screen.
-      const heightFrac = Math.min(scale, (0.95 * camera.aspect) / imageAspect);
+      // screens so its width stays within 95% of the room around its center.
+      const cx = centerXRef.current;
+      const room = 2 * Math.min(cx, 1 - cx);
+      const heightFrac = Math.min(scale, (0.95 * room * camera.aspect) / imageAspect);
       const visibleH = WORLD_HEIGHT / heightFrac; // world units visible top-to-bottom
       const tanHalf = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       const dist = visibleH / 2 / tanHalf;
@@ -361,6 +378,8 @@ export default function ParticleBackground({
       camera.position.set(0, lookY, dist);
       camera.lookAt(0, lookY, 0);
       camera.updateProjectionMatrix();
+      // Slide the image (not the camera) so the ground stays centered.
+      imagePoints?.position.setX((cx - 0.5) * visibleH * camera.aspect);
       // Same scale three.js PointsMaterial uses for sizeAttenuation.
       material.uniforms.uScale.value = (h * renderer.getPixelRatio()) / 2;
 
@@ -388,7 +407,9 @@ export default function ParticleBackground({
       geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-      scene.add(new THREE.Points(geometry, material));
+      imagePoints = new THREE.Points(geometry, material);
+      scene.add(imagePoints);
+      resize();
       pendingReady = true;
     };
 
@@ -404,11 +425,13 @@ export default function ParticleBackground({
     });
 
     resize();
+    resizeRef.current = resize;
     const ro = new ResizeObserver(resize);
     ro.observe(container);
 
     return () => {
       cancelled = true;
+      resizeRef.current = null;
       clearTimeout(groundTimer);
       ro.disconnect();
       renderer.setAnimationLoop(null);
